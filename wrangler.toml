@@ -1,0 +1,8 @@
+name = "sogiaocadpm"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "so-giao-ca"
+database_id = "14b0299d-9f02-4b28-b05d-0c2a48f25131"
