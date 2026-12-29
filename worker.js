@@ -142,7 +142,30 @@ async function ensureSchema(env) {
     }
   }
   await migrateBacklog(env);
+  await oneTimeGrants(env);
   schemaReady = true;
+}
+
+/* Cấp quyền một lần theo yêu cầu người dùng (chạy 1 lần, đánh dấu trong bảng ref; sau đó admin vẫn đổi quyền bình thường).
+ * Tài khoản chưa có thì tạo sẵn (đăng nhập bằng tài khoản Xưởng Phụ Trợ cùng tên). */
+const GRANTS = [
+  { id: 'grant-tc-20261229', role: 'tc', users: ['tvthanh', 'chvan', 'lhkhiet'] }   // 29/12/2026: Trưởng ca
+];
+async function oneTimeGrants(env) {
+  for (const g of GRANTS) {
+    if (await env.DB.prepare(`SELECT k FROM ref WHERE k = ?`).bind(g.id).first()) continue;
+    const stmts = [];
+    for (const name of g.users) {
+      const un = normUser(name);
+      let u = await findUser(env, un);
+      if (u && u.role === 'admin') continue;
+      if (!u) u = { username: un, name: un, maNV: '', active: 1, salt: randHex(16), hash: randHex(32), mustChange: 0, created: new Date().toISOString() };
+      u.role = g.role;
+      stmts.push(userStmt(env, u));
+    }
+    stmts.push(env.DB.prepare(`INSERT OR REPLACE INTO ref (k, v) VALUES (?, ?)`).bind(g.id, new Date().toISOString()));
+    await env.DB.batch(stmts);
+  }
 }
 
 /* =========================================================== accounts */
@@ -255,6 +278,8 @@ async function ssoLogin(env, request, cur) {
     await userStmt(env, u).run();
   }
   // phiên đang có của đúng người này → dùng tiếp; phiên của người khác (đã đổi tài khoản bên Xưởng Phụ Trợ) → huỷ
+  // tài khoản tạo sẵn (tên = tên đăng nhập) → lấy họ tên từ Xưởng Phụ Trợ
+  if (u.name === un && info.name && info.name !== un && info.role !== 'admin') { u.name = String(info.name); await userStmt(env, u).run(); }
   if (cur) {
     const row = await env.DB.prepare(`SELECT username, expires FROM sessions WHERE token = ?`).bind(String(cur)).first();
     if (row && row.username === un && row.expires > Date.now()) return { token: String(cur), user: pub(u), sso: true };
