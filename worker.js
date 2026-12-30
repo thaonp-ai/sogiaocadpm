@@ -151,12 +151,22 @@ async function ensureSchema(env) {
 const GRANTS = [
   { id: 'grant-tc-20261229', role: 'tc', users: ['tvthanh', 'chvan', 'lhkhiet'] },   // 29/12/2026: Trưởng ca
   { id: 'grant-tc-20261230', role: 'tc', users: ['lvhanh'] },                       // 30/12/2026: Trưởng ca
-  { id: 'grant-tc-20261230b', role: 'tc', users: ['lxson'] }                        // 30/12/2026: Trưởng ca
+  { id: 'grant-tc-20261230b', role: 'tc', users: ['lxson'] },                       // 30/12/2026: Trưởng ca
+  // 30/12/2026: Trưởng ca theo HỌ TÊN (chưa biết chắc tên đăng nhập): áp cho tài khoản đã có cùng họ tên,
+  // và cho tài khoản tự tạo lần đầu đăng nhập qua Xưởng Phụ Trợ có họ tên trùng (ssoLogin)
+  { id: 'grant-tc-20261230c', role: 'tc', users: ['dmphuong'], names: ['Vũ Văn Hoan', 'Đặng Minh Phương', 'Nguyễn Mạnh Lâm'] }
 ];
+const nameKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+const NAME_GRANT = {}; GRANTS.forEach(g => (g.names || []).forEach(n => { NAME_GRANT[nameKey(n)] = g.role; }));
 async function oneTimeGrants(env) {
   for (const g of GRANTS) {
     if (await env.DB.prepare(`SELECT k FROM ref WHERE k = ?`).bind(g.id).first()) continue;
     const stmts = [];
+    if (g.names && g.names.length) {
+      const keys = new Set(g.names.map(nameKey));
+      const all = (await env.DB.prepare(`SELECT * FROM users`).all()).results || [];
+      for (const u of all) if (u.role !== 'admin' && keys.has(nameKey(u.name)) && !g.users.includes(u.username)) { u.role = g.role; stmts.push(userStmt(env, u)); }
+    }
     for (const name of g.users) {
       const un = normUser(name);
       let u = await findUser(env, un);
@@ -275,7 +285,7 @@ async function ssoLogin(env, request, cur) {
   let u = await findUser(env, un);
   if (u && !u.active) fail('Tài khoản ' + un + ' đang bị khoá ở Sổ giao ca. Liên hệ quản trị viên.');
   if (!u) {
-    u = { username: un, name: info.role === 'admin' ? un : (info.name || un), maNV: '', role: info.role === 'admin' ? 'admin' : 'xem',
+    u = { username: un, name: info.role === 'admin' ? un : (info.name || un), maNV: '', role: info.role === 'admin' ? 'admin' : (NAME_GRANT[nameKey(info.name)] || 'xem'),
           active: 1, salt: randHex(16), hash: randHex(32), mustChange: 0, created: new Date().toISOString() };
     await userStmt(env, u).run();
   }
