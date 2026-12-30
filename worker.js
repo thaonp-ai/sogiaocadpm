@@ -149,7 +149,8 @@ async function ensureSchema(env) {
 /* Cấp quyền một lần theo yêu cầu người dùng (chạy 1 lần, đánh dấu trong bảng ref; sau đó admin vẫn đổi quyền bình thường).
  * Tài khoản chưa có thì tạo sẵn (đăng nhập bằng tài khoản Xưởng Phụ Trợ cùng tên). */
 const GRANTS = [
-  { id: 'grant-tc-20261229', role: 'tc', users: ['tvthanh', 'chvan', 'lhkhiet'] }   // 29/12/2026: Trưởng ca
+  { id: 'grant-tc-20261229', role: 'tc', users: ['tvthanh', 'chvan', 'lhkhiet'] },   // 29/12/2026: Trưởng ca
+  { id: 'grant-tc-20261230', role: 'tc', users: ['lvhanh'] }                        // 30/12/2026: Trưởng ca
 ];
 async function oneTimeGrants(env) {
   for (const g of GRANTS) {
