@@ -150,7 +150,8 @@ async function ensureSchema(env) {
  * Tài khoản chưa có thì tạo sẵn (đăng nhập bằng tài khoản Xưởng Phụ Trợ cùng tên). */
 const GRANTS = [
   { id: 'grant-tc-20261229', role: 'tc', users: ['tvthanh', 'chvan', 'lhkhiet'] },   // 29/12/2026: Trưởng ca
-  { id: 'grant-tc-20261230', role: 'tc', users: ['lvhanh'] }                        // 30/12/2026: Trưởng ca
+  { id: 'grant-tc-20261230', role: 'tc', users: ['lvhanh'] },                       // 30/12/2026: Trưởng ca
+  { id: 'grant-tc-20261230b', role: 'tc', users: ['lxson'] }                        // 30/12/2026: Trưởng ca
 ];
 async function oneTimeGrants(env) {
   for (const g of GRANTS) {
