@@ -155,7 +155,8 @@ const GRANTS = [
   // 30/12/2026: Trưởng ca theo HỌ TÊN (chưa biết chắc tên đăng nhập): áp cho tài khoản đã có cùng họ tên,
   // và cho tài khoản tự tạo lần đầu đăng nhập qua Xưởng Phụ Trợ có họ tên trùng (ssoLogin)
   { id: 'grant-tc-20261230c', role: 'tc', users: ['dmphuong'], names: ['Vũ Văn Hoan', 'Đặng Minh Phương', 'Nguyễn Mạnh Lâm'] },
-  { id: 'grant-tc-20261230d', role: 'tc', users: [], names: ['Lê Tấn Lưu'] }                                           // 30/12/2026: Trưởng ca
+  { id: 'grant-tc-20261230d', role: 'tc', users: [], names: ['Lê Tấn Lưu'] },                                           // 30/12/2026: Trưởng ca
+  { id: 'grant-tc-20261231', role: 'tc', users: [], names: ['Trần Tấn Hùng'] }                                         // 31/12/2026: Trưởng ca
 ];
 const nameKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
 const NAME_GRANT = {}; GRANTS.forEach(g => (g.names || []).forEach(n => { NAME_GRANT[nameKey(n)] = g.role; }));
